@@ -1,0 +1,304 @@
+@import "tailwindcss";
+
+@source "../../**/*.vue";
+
+/* Dark mode por classe (.dark no <html>) — casa com o toggle manual e evita
+   flash, ja que o valor e aplicado por um script inline antes da hidratacao. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* ==========================================================================
+     TIPOGRAFIA
+     Duas familias, ambas variable, ambas self-hosted (zero request externo):
+     - Display (Instrument Sans): titulos. Tem personalidade sem ser exotica.
+     - Mono (Geist Mono): metadados, numeros, labels. Ancora o tom tecnico.
+     O corpo usa a mesma Display em peso normal — menos fontes, mais coesao.
+     ========================================================================== */
+  --font-display: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", "Cascadia Code", monospace;
+
+  /* Escala tipografica — razao ~1.25 (terca maior) na base, abrindo para
+     ~1.4 no topo. Os tamanhos grandes sao fluidos via clamp() para nao
+     precisarem de breakpoint e nao causarem reflow (bom para CLS). */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1.45;
+  --text-2xs--letter-spacing: 0.08em;
+
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.5;
+  --text-xs--letter-spacing: 0.04em;
+
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.6;
+
+  --text-base: 1rem;
+  --text-base--line-height: 1.65;
+
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.6;
+
+  --text-xl: clamp(1.25rem, 0.5vw + 1.1rem, 1.4rem);
+  --text-xl--line-height: 1.45;
+  --text-xl--letter-spacing: -0.011em;
+
+  --text-2xl: clamp(1.5rem, 1vw + 1.25rem, 1.875rem);
+  --text-2xl--line-height: 1.3;
+  --text-2xl--letter-spacing: -0.018em;
+
+  --text-3xl: clamp(1.875rem, 2vw + 1.4rem, 2.5rem);
+  --text-3xl--line-height: 1.2;
+  --text-3xl--letter-spacing: -0.022em;
+
+  --text-4xl: clamp(2.25rem, 3.5vw + 1.5rem, 3.5rem);
+  --text-4xl--line-height: 1.1;
+  --text-4xl--letter-spacing: -0.028em;
+
+  --text-5xl: clamp(2.75rem, 6vw + 1.25rem, 5.5rem);
+  --text-5xl--line-height: 1.02;
+  --text-5xl--letter-spacing: -0.035em;
+
+  /* ==========================================================================
+     CORES — Neutros quentes + um unico acento.
+     O neutro tem um leve vies quente (hue ~85) para nao parecer "cinza de
+     bootstrap". O acento e um verde tecnico: destaca sobre o neutro quente,
+     passa AA em ambos os temas e nao e o roxo/azul de todo portfolio.
+     ========================================================================== */
+  --color-ink-50: oklch(98.4% 0.003 85);
+  --color-ink-100: oklch(96.2% 0.004 85);
+  --color-ink-200: oklch(91.5% 0.005 85);
+  --color-ink-300: oklch(84% 0.006 85);
+  --color-ink-400: oklch(68.5% 0.007 85);
+  --color-ink-500: oklch(55.5% 0.008 85);
+  --color-ink-600: oklch(44% 0.008 85);
+  --color-ink-700: oklch(34% 0.007 85);
+  --color-ink-800: oklch(24.5% 0.006 85);
+  --color-ink-850: oklch(19.5% 0.006 85);
+  --color-ink-900: oklch(15.5% 0.005 85);
+  --color-ink-950: oklch(11% 0.005 85);
+
+  /* Acento — mesmo hue, duas luminancias: uma legivel sobre claro,
+     outra sobre escuro. Nunca a mesma nos dois temas. */
+  --color-accent-light: oklch(52% 0.148 142);
+  --color-accent-dark: oklch(80.5% 0.17 142);
+
+  --color-white: #fff;
+  --color-black: #000;
+
+  /* --------------------------------------------------------------------------
+     Aliases semanticos registrados no tema.
+     Isto e o que faz o Tailwind gerar `bg-surface`, `text-content-muted`,
+     `border-line`, `text-accent` etc. Os valores reais vivem em :root e
+     :root.dark mais abaixo — aqui so declaramos os nomes, apontando para as
+     variaveis. Resultado: uma unica classe funciona nos dois temas, sem
+     precisar de `dark:` espalhado por todo componente.
+     -------------------------------------------------------------------------- */
+  --color-surface: var(--sf);
+  --color-surface-raised: var(--sf-raised);
+  --color-surface-sunken: var(--sf-sunken);
+  --color-content: var(--ct);
+  --color-content-muted: var(--ct-muted);
+  --color-content-subtle: var(--ct-subtle);
+  --color-content-inverted: var(--ct-inverted);
+  --color-line: var(--ln);
+  --color-line-strong: var(--ln-strong);
+  --color-accent: var(--ac);
+  --color-accent-contrast: var(--ac-contrast);
+
+  /* ==========================================================================
+     RITMO
+     ========================================================================== */
+  --spacing-section: clamp(5rem, 10vw, 9rem);
+  --spacing-gutter: clamp(1.25rem, 5vw, 4rem);
+
+  /* ~68 caracteres e o ponto ideal para texto corrido. */
+  --container-prose: 68ch;
+  --container-page: 78rem;
+
+  /* Curvas de animacao — uma para entrada, uma para saida. So isso. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* ==========================================================================
+   FONTES — self-hosted, subset latin, woff2, font-display: swap.
+   ========================================================================== */
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/instrument-sans-var.woff2") format("woff2-variations");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/geist-mono-var.woff2") format("woff2-variations");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2122, U+2212, U+FEFF;
+}
+
+/* ==========================================================================
+   TOKENS SEMANTICOS
+   Os componentes referenciam SEMPRE estes, nunca a escala crua. Trocar de
+   tema e trocar este bloco — nenhum componente precisa saber que tema existe.
+   ========================================================================== */
+@layer base {
+  :root {
+    color-scheme: light;
+
+    --sf: var(--color-ink-50);
+    --sf-raised: var(--color-white);
+    --sf-sunken: var(--color-ink-100);
+
+    --ct: var(--color-ink-900);
+    --ct-muted: var(--color-ink-600);
+    --ct-subtle: var(--color-ink-500);
+    --ct-inverted: var(--color-ink-50);
+
+    --ln: var(--color-ink-200);
+    --ln-strong: var(--color-ink-300);
+
+    --ac: var(--color-accent-light);
+    --ac-contrast: var(--color-white);
+  }
+
+  :root:where(.dark) {
+    color-scheme: dark;
+
+    --sf: var(--color-ink-950);
+    --sf-raised: var(--color-ink-900);
+    --sf-sunken: var(--color-black);
+
+    /* A escala do tema escuro e deslocada um degrau para cima em relacao ao
+       claro. Motivo: sobre fundo escuro, ink-500 rende apenas 4.32:1 — reprova
+       no AA para texto pequeno (4.5:1). Subindo cada nivel um passo, os tres
+       degraus de hierarquia continuam distintos e todos passam com folga. */
+    --ct: var(--color-ink-100);
+    --ct-muted: var(--color-ink-300);
+    --ct-subtle: var(--color-ink-400);
+    --ct-inverted: var(--color-ink-950);
+
+    --ln: var(--color-ink-850);
+    --ln-strong: var(--color-ink-800);
+
+    --ac: var(--color-accent-dark);
+    --ac-contrast: var(--color-ink-950);
+  }
+
+  * {
+    border-color: var(--ln);
+  }
+
+  html {
+    /* scroll-behavior e aplicado condicionalmente abaixo, para respeitar
+       prefers-reduced-motion. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--sf);
+    color: var(--ct);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Foco visivel e consistente — requisito de acessibilidade e um detalhe
+     que quase todo portfolio erra. */
+  :focus-visible {
+    outline: 2px solid var(--ac);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  ::selection {
+    background-color: var(--ac);
+    color: var(--ac-contrast);
+  }
+
+  /* Ancoras nao ficam escondidas sob o header fixo. */
+  :target {
+    scroll-margin-top: 6rem;
+  }
+}
+
+@layer utilities {
+  /* Numeros tabulares: essencial para colunas de datas e metricas nao
+     "dancarem" ao alinhar. */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Revelacao na entrada — sobe 12px e aparece. O composable useReveal
+     marca data-revealed via IntersectionObserver.
+
+     O estado escondido so vale quando o JS confirmou que vai assumir o
+     controle (a classe `js-reveal` e posta no <html> pelo script inline).
+     Sem isso, uma falha de JS deixaria a pagina inteira invisivel — o
+     conteudo tem de aparecer mesmo que a animacao nunca rode. */
+  .reveal {
+    transition:
+      opacity 0.7s var(--ease-out-expo),
+      transform 0.7s var(--ease-out-expo);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  :root:where(.js-reveal) .reveal:not([data-revealed="true"]) {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* ==========================================================================
+   MOVIMENTO REDUZIDO
+   Nada de animacao para quem pediu para nao ter. O conteudo aparece no
+   estado final, nunca invisivel.
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Movimento reduzido: nada some, nada se move. Vence a regra de cima
+     por vir depois, com a mesma especificidade de origem. */
+  :root:where(.js-reveal) .reveal:not([data-revealed="true"]) {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Impressao: o curriculo deve sair limpo se alguem der Ctrl+P. */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+}
