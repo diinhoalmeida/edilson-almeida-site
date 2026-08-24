@@ -5,3 +5,10 @@ trustPolicy: no-downgrade
 allowBuilds:
   esbuild: true
   simple-git-hooks: true
+
+# semver@6.3.1 (dependencia transitiva do Babel, via Nuxt) e barrado pela
+# trustPolicy `no-downgrade` — o registro sinaliza uma possivel troca de
+# publisher. A linha 7 e mantida ativamente e tem a mesma API que o Babel usa,
+# entao resolvemos para ela em vez de afrouxar a politica de seguranca.
+overrides:
+  semver@6: ^7.8.5

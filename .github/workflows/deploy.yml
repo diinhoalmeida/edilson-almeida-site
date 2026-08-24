@@ -1,0 +1,89 @@
+name: Deploy
+
+# Publica o site no GitHub Pages a cada push na main.
+# `workflow_dispatch` permite disparar manualmente pela aba Actions.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Permissoes minimas para o deploy no Pages via OIDC.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Um deploy por vez. `cancel-in-progress: false` deixa o que ja esta
+# publicando terminar, em vez de deixar o site num estado intermediario.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # Portao de qualidade: se lint ou teste quebrar, nada e publicado.
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Testes
+        run: pnpm test
+
+  build:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - uses: actions/configure-pages@v5
+        id: pages
+
+      - name: Gerar site estatico
+        # NUXT_APP_BASE_URL vem do configure-pages e ajusta os caminhos dos
+        # assets quando o site vive numa subpasta (usuario.github.io/repo).
+        # NUXT_PUBLIC_APP_URL alimenta o canonical e as URLs do Open Graph.
+        run: pnpm generate
+        env:
+          NUXT_APP_BASE_URL: ${{ steps.pages.outputs.base_path }}
+          NUXT_PUBLIC_APP_URL: ${{ steps.pages.outputs.origin }}${{ steps.pages.outputs.base_path }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .output/public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

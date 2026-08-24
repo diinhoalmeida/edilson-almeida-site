@@ -1,3 +1,4 @@
+import process from 'node:process'
 import tailwindcss from '@tailwindcss/vite'
 
 /**
@@ -19,6 +20,19 @@ import tailwindcss from '@tailwindcss/vite'
  */
 const bootScript = `(function(){var e=document.documentElement;e.classList.add('js-reveal');try{var s=localStorage.getItem('ea-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme:dark)').matches;if(d)e.classList.add('dark')}catch(_){}})()`
 
+/**
+ * Prefixo da aplicacao.
+ *
+ * O GitHub Pages serve o site em usuario.github.io/<repo>, entao todo caminho
+ * absoluto precisa carregar a subpasta. O Nuxt resolve isso sozinho para os
+ * assets que ele mesmo emite, mas nao para os links que escrevemos a mao no
+ * `head` — favicon e preload de fonte. Este valor cobre esses casos.
+ *
+ * Sempre termina em barra, para concatenar sem duplicar separador.
+ */
+const rawBase = process.env.NUXT_APP_BASE_URL || '/'
+const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-08-24',
   devtools: { enabled: true },
@@ -29,6 +43,11 @@ export default defineNuxtConfig({
   },
 
   app: {
+    // O GitHub Pages serve o site em usuario.github.io/<repo>, entao os
+    // assets precisam do prefixo da subpasta. O workflow injeta o valor via
+    // NUXT_APP_BASE_URL; em dev e em dominio proprio ele fica '/'.
+    baseURL: base,
+
     head: {
       htmlAttrs: { lang: 'pt-BR' },
       meta: [
@@ -42,23 +61,24 @@ export default defineNuxtConfig({
         { name: 'theme-color', content: '#141414', media: '(prefers-color-scheme: dark)' },
       ],
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-        { rel: 'shortcut icon', href: '/favicon.ico' },
-        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+        // `base` garante que os caminhos absolutos abaixo respeitem a
+        // subpasta quando o site e servido em usuario.github.io/<repo>.
+        { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` },
+        { rel: 'shortcut icon', href: `${base}favicon.ico` },
         // As fontes sao o recurso critico da pagina: pre-carregadas para
         // entrarem no mesmo round-trip do CSS, evitando swap tardio.
         {
           rel: 'preload',
           as: 'font',
           type: 'font/woff2',
-          href: '/fonts/instrument-sans-var.woff2',
+          href: `${base}fonts/instrument-sans-var.woff2`,
           crossorigin: 'anonymous',
         },
         {
           rel: 'preload',
           as: 'font',
           type: 'font/woff2',
-          href: '/fonts/geist-mono-var.woff2',
+          href: `${base}fonts/geist-mono-var.woff2`,
           crossorigin: 'anonymous',
         },
       ],
